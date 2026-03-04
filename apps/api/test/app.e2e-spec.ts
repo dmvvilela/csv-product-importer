@@ -1,25 +1,61 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { Test, TestingModule } from '@nestjs/testing'
+import { INestApplication, ValidationPipe } from '@nestjs/common'
+import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
+import request from 'supertest'
+import { App } from 'supertest/types'
+import { ProductsModule } from '../src/products/products.module'
+import { ProductsService } from '../src/products/products.service'
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+const mockPage = {
+  data: [],
+  pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+}
 
-  beforeEach(async () => {
+describe('Products API (e2e)', () => {
+  let app: INestApplication<App>
+
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+      imports: [ProductsModule],
+    })
+      .overrideProvider(ProductsService)
+      .useValue({ findAll: jest.fn().mockResolvedValue(mockPage) })
+      .compile()
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
-  });
+    app = moduleFixture.createNestApplication<NestFastifyApplication>(
+      new FastifyAdapter(),
+    )
+    app.setGlobalPrefix('api')
+    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }))
+    await app.init()
+    await app.getHttpAdapter().getInstance().ready()
+  })
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
+  afterAll(() => app.close())
+
+  it('GET /api/products returns paginated response', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/products')
       .expect(200)
-      .expect('Hello World!');
-  });
-});
+
+    expect(res.body).toMatchObject({
+      data: expect.any(Array),
+      pagination: expect.objectContaining({
+        page: expect.any(Number),
+        total: expect.any(Number),
+      }),
+    })
+  })
+
+  it('GET /api/products accepts query params', async () => {
+    await request(app.getHttpServer())
+      .get('/api/products?search=test&sortBy=name&sortOrder=asc&page=1&limit=10')
+      .expect(200)
+  })
+
+  it('GET /api/products rejects invalid sortBy', async () => {
+    await request(app.getHttpServer())
+      .get('/api/products?sortBy=invalid_column')
+      .expect(400)
+  })
+})
