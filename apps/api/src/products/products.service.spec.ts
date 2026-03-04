@@ -82,7 +82,6 @@ describe('ProductsService', () => {
 
   it('returns paginated products with correct pagination metadata', async () => {
     const result = await service.findAll({ page: 1, limit: 20 });
-
     expect(result.data).toHaveLength(2);
     expect(result.pagination).toMatchObject({
       total: 2,
@@ -94,7 +93,7 @@ describe('ProductsService', () => {
 
   it('maps price to a number', async () => {
     const result = await service.findAll({});
-    const first = result.data[0] as { price: number };
+    const first = (result.data as { price: number }[])[0];
 
     expect(typeof first.price).toBe('number');
     expect(first.price).toBe(1.5);
