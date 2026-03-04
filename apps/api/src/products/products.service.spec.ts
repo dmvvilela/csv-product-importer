@@ -94,9 +94,10 @@ describe('ProductsService', () => {
 
   it('maps price to a number', async () => {
     const result = await service.findAll({});
+    const first = result.data[0] as { price: number };
 
-    expect(typeof result.data[0].price).toBe('number');
-    expect(result.data[0].price).toBe(1.5);
+    expect(typeof first.price).toBe('number');
+    expect(first.price).toBe(1.5);
   });
 
   it('calculates totalPages correctly for multi-page results', async () => {
