@@ -3,12 +3,28 @@ import { Inject, Logger } from '@nestjs/common'
 import { Job } from 'bullmq'
 import { NodePostgresDatabase } from 'drizzle-orm/node-postgres'
 import * as fs from 'fs'
+import { Transform, TransformCallback } from 'stream'
 import { parse } from 'fast-csv'
 import { eq } from 'drizzle-orm'
 import { DRIZZLE } from '../database/database.module'
 import * as schema from '../database/schema'
 import { ExchangeRatesService } from './exchange-rates.service'
 import { CSV_PROCESSING_QUEUE } from './uploads.constants'
+
+class BomStripper extends Transform {
+  private firstChunk = true
+
+  _transform(chunk: Buffer, _encoding: BufferEncoding, callback: TransformCallback): void {
+    if (this.firstChunk) {
+      this.firstChunk = false
+      if (chunk[0] === 0xef && chunk[1] === 0xbb && chunk[2] === 0xbf) {
+        chunk = chunk.subarray(3)
+      }
+    }
+    this.push(chunk)
+    callback()
+  }
+}
 
 interface CsvRow {
   name: string
@@ -91,24 +107,7 @@ export class CsvProcessingProcessor extends WorkerHost {
     job: Job,
   ): Promise<{ rows: number; totalRows: number; skippedRows: number }> {
     return new Promise((resolve, reject) => {
-      // Strip UTF-8 BOM if present before piping to parser
-      const stream = fs.createReadStream(filePath).pipe(
-        new (require('stream').Transform)({
-          transform(chunk: Buffer, _enc: string, cb: () => void) {
-            if ((this as any)._firstChunk) {
-              cb()
-              return
-            }
-            ;(this as any)._firstChunk = true
-            // Remove BOM (EF BB BF)
-            if (chunk[0] === 0xef && chunk[1] === 0xbb && chunk[2] === 0xbf) {
-              chunk = chunk.slice(3)
-            }
-            this.push(chunk)
-            cb()
-          },
-        }),
-      )
+      const stream = fs.createReadStream(filePath).pipe(new BomStripper())
       let batch: typeof schema.products.$inferInsert[] = []
       let processedRows = 0
       let totalRows = 0
