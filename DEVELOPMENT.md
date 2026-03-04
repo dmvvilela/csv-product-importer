@@ -138,6 +138,28 @@ The provided `data.csv` contains intentional edge cases. Here's what we found an
 
 ---
 
+## Testing
+
+### Run API unit tests
+
+```bash
+cd apps/api
+pnpm test          # run once
+pnpm test:watch    # watch mode
+pnpm test:cov      # with coverage report
+```
+
+**What's covered:**
+
+| Suite | What it tests |
+|-------|--------------|
+| `bom-stripper.spec.ts` | BOM stripping, passthrough when no BOM, single-strip guarantee, empty stream |
+| `products.service.spec.ts` | Pagination metadata, price coercion to `number`, multi-page `totalPages` calculation |
+
+> The BOM tests were particularly motivated by the `data.csv` gotcha — Excel exports prepend a UTF-8 BOM that breaks header parsing without this transform.
+
+---
+
 ## API Reference
 
 ### Upload CSV
