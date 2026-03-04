@@ -1,16 +1,16 @@
-import { Inject, Injectable } from '@nestjs/common'
-import { InjectQueue } from '@nestjs/bullmq'
-import { Queue } from 'bullmq'
-import { MultipartFile } from '@fastify/multipart'
-import { NodePgDatabase } from 'drizzle-orm/node-postgres'
-import * as fs from 'fs'
-import * as path from 'path'
-import * as crypto from 'crypto'
-import { pipeline } from 'stream/promises'
-import { DRIZZLE } from '../database/database.module'
-import * as schema from '../database/schema'
-import { eq } from 'drizzle-orm'
-import { CSV_PROCESSING_QUEUE } from './uploads.constants'
+import { Inject, Injectable } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { MultipartFile } from '@fastify/multipart';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as crypto from 'crypto';
+import { pipeline } from 'stream/promises';
+import { DRIZZLE } from '../database/database.module';
+import * as schema from '../database/schema';
+import { eq } from 'drizzle-orm';
+import { CSV_PROCESSING_QUEUE } from './uploads.constants';
 
 @Injectable()
 export class UploadsService {
@@ -20,29 +20,29 @@ export class UploadsService {
   ) {}
 
   async enqueueUpload(file: MultipartFile) {
-    const jobId = crypto.randomUUID()
-    const uploadsDir = path.resolve(process.cwd(), 'uploads')
+    const jobId = crypto.randomUUID();
+    const uploadsDir = path.resolve(process.cwd(), 'uploads');
 
     if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true })
+      fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
-    const filePath = path.join(uploadsDir, `${jobId}.csv`)
-    await pipeline(file.file, fs.createWriteStream(filePath))
+    const filePath = path.join(uploadsDir, `${jobId}.csv`);
+    await pipeline(file.file, fs.createWriteStream(filePath));
 
     await this.db.insert(schema.uploadJobs).values({
       id: jobId,
       filename: file.filename,
       status: 'pending',
-    })
+    });
 
     const job = await this.csvQueue.add(
       'process-csv',
       { jobId, filePath, filename: file.filename },
       { jobId, attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
-    )
+    );
 
-    return job
+    return job;
   }
 
   async getJobStatus(jobId: string) {
@@ -50,9 +50,9 @@ export class UploadsService {
       .select()
       .from(schema.uploadJobs)
       .where(eq(schema.uploadJobs.id, jobId))
-      .limit(1)
+      .limit(1);
 
-    if (!row) return null
+    if (!row) return null;
 
     return {
       jobId: row.id,
@@ -63,11 +63,13 @@ export class UploadsService {
       skippedRows: row.skippedRows ? Number(row.skippedRows) : 0,
       progress:
         row.totalRows && Number(row.totalRows) > 0
-          ? Math.round((Number(row.processedRows) / Number(row.totalRows)) * 100)
+          ? Math.round(
+              (Number(row.processedRows) / Number(row.totalRows)) * 100,
+            )
           : 0,
       errorMessage: row.errorMessage,
       createdAt: row.createdAt,
       completedAt: row.completedAt,
-    }
+    };
   }
 }

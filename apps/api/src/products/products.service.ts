@@ -1,28 +1,38 @@
-import { Inject, Injectable } from '@nestjs/common'
-import { NodePgDatabase } from 'drizzle-orm/node-postgres'
-import { asc, desc, ilike, count, sql } from 'drizzle-orm'
-import { DRIZZLE } from '../database/database.module'
-import * as schema from '../database/schema'
-import { ProductsQueryDto } from './products.query.dto'
+import { Inject, Injectable } from '@nestjs/common';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { asc, desc, ilike, count } from 'drizzle-orm';
+import { DRIZZLE } from '../database/database.module';
+import * as schema from '../database/schema';
+import { ProductsQueryDto } from './products.query.dto';
 
 @Injectable()
 export class ProductsService {
-  constructor(@Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
+  ) {}
 
   async findAll(query: ProductsQueryDto) {
-    const { search, sortBy = 'uploadedAt', sortOrder = 'desc', page = 1, limit = 20 } = query
-    const offset = (page - 1) * limit
+    const {
+      search,
+      sortBy = 'uploadedAt',
+      sortOrder = 'desc',
+      page = 1,
+      limit = 20,
+    } = query;
+    const offset = (page - 1) * limit;
 
-    const conditions = search ? ilike(schema.products.name, `%${search}%`) : undefined
+    const conditions = search
+      ? ilike(schema.products.name, `%${search}%`)
+      : undefined;
 
     const orderColumn = {
       name: schema.products.name,
       price: schema.products.price,
       expiration: schema.products.expiration,
       uploadedAt: schema.products.uploadedAt,
-    }[sortBy]
+    }[sortBy];
 
-    const orderFn = sortOrder === 'asc' ? asc : desc
+    const orderFn = sortOrder === 'asc' ? asc : desc;
 
     const [rows, [{ total }]] = await Promise.all([
       this.db
@@ -36,7 +46,7 @@ export class ProductsService {
         .select({ total: count() })
         .from(schema.products)
         .where(conditions),
-    ])
+    ]);
 
     return {
       data: rows.map((p) => ({
@@ -53,6 +63,6 @@ export class ProductsService {
         limit,
         totalPages: Math.ceil(Number(total) / limit),
       },
-    }
+    };
   }
 }

@@ -1,5 +1,5 @@
-import { plainToInstance } from 'class-transformer'
-import { IsEnum, IsNumber, IsString, validateSync } from 'class-validator'
+import { plainToInstance } from 'class-transformer';
+import { IsEnum, IsNumber, IsString, validateSync } from 'class-validator';
 
 enum Environment {
   Development = 'development',
@@ -9,30 +9,32 @@ enum Environment {
 
 class EnvironmentVariables {
   @IsEnum(Environment)
-  NODE_ENV: Environment = Environment.Development
+  NODE_ENV: Environment = Environment.Development;
 
   @IsNumber()
-  PORT: number = 3001
+  PORT: number = 3001;
 
   @IsString()
-  DATABASE_URL: string
+  DATABASE_URL: string;
 
   @IsString()
-  REDIS_HOST: string
+  REDIS_HOST: string;
 
   @IsNumber()
-  REDIS_PORT: number
+  REDIS_PORT: number;
 }
 
 export function validateEnv(config: Record<string, unknown>) {
   const validatedConfig = plainToInstance(EnvironmentVariables, config, {
     enableImplicitConversion: true,
-  })
-  const errors = validateSync(validatedConfig, { skipMissingProperties: false })
+  });
+  const errors = validateSync(validatedConfig, {
+    skipMissingProperties: false,
+  });
 
   if (errors.length > 0) {
-    throw new Error(errors.toString())
+    throw new Error(errors.toString());
   }
 
-  return validatedConfig
+  return validatedConfig;
 }

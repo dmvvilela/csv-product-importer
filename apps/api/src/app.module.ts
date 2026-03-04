@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common'
-import { ConfigModule, ConfigService } from '@nestjs/config'
-import { BullModule } from '@nestjs/bullmq'
-import { validateEnv } from './config/env.validation'
-import { DatabaseModule } from './database/database.module'
-import { UploadsModule } from './uploads/uploads.module'
-import { ProductsModule } from './products/products.module'
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { BullModule } from '@nestjs/bullmq';
+import { validateEnv } from './config/env.validation';
+import { DatabaseModule } from './database/database.module';
+import { UploadsModule } from './uploads/uploads.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [

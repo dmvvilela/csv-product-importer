@@ -1,6 +1,6 @@
-import { Controller, Get, Query } from '@nestjs/common'
-import { ProductsService } from './products.service'
-import { ProductsQueryDto } from './products.query.dto'
+import { Controller, Get, Query } from '@nestjs/common';
+import { ProductsService } from './products.service';
+import { ProductsQueryDto } from './products.query.dto';
 
 @Controller('products')
 export class ProductsController {
@@ -8,6 +8,6 @@ export class ProductsController {
 
   @Get()
   findAll(@Query() query: ProductsQueryDto) {
-    return this.productsService.findAll(query)
+    return this.productsService.findAll(query);
   }
 }

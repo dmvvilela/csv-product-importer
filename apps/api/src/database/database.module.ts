@@ -1,10 +1,10 @@
-import { Global, Module } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
-import * as schema from './schema'
+import { Global, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema';
 
-export const DRIZZLE = Symbol('DRIZZLE')
+export const DRIZZLE = Symbol('DRIZZLE');
 
 @Global()
 @Module({
@@ -13,9 +13,9 @@ export const DRIZZLE = Symbol('DRIZZLE')
       provide: DRIZZLE,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const connectionString = config.getOrThrow<string>('DATABASE_URL')
-        const client = postgres(connectionString, { max: 10 })
-        return drizzle(client, { schema })
+        const connectionString = config.getOrThrow<string>('DATABASE_URL');
+        const client = postgres(connectionString, { max: 10 });
+        return drizzle(client, { schema });
       },
     },
   ],

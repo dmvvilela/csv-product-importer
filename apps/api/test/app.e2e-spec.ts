@@ -44,13 +44,13 @@ describe('Products API (e2e)', () => {
       .get('/api/products')
       .expect(200);
 
-    expect(res.body).toMatchObject({
-      data: expect.any(Array),
-      pagination: expect.objectContaining({
-        page: expect.any(Number),
-        total: expect.any(Number),
-      }),
-    });
+    const body = res.body as {
+      data: unknown[];
+      pagination: { page: number; total: number };
+    };
+    expect(body.data).toBeInstanceOf(Array);
+    expect(typeof body.pagination.page).toBe('number');
+    expect(typeof body.pagination.total).toBe('number');
   });
 
   it('GET /api/products accepts query params', async () => {
