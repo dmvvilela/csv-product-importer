@@ -3,28 +3,13 @@ import { Inject, Logger } from '@nestjs/common'
 import { Job } from 'bullmq'
 import { NodePostgresDatabase } from 'drizzle-orm/node-postgres'
 import * as fs from 'fs'
-import { Transform, TransformCallback } from 'stream'
 import { parse } from 'fast-csv'
 import { eq } from 'drizzle-orm'
 import { DRIZZLE } from '../database/database.module'
 import * as schema from '../database/schema'
 import { ExchangeRatesService } from './exchange-rates.service'
 import { CSV_PROCESSING_QUEUE } from './uploads.constants'
-
-class BomStripper extends Transform {
-  private firstChunk = true
-
-  _transform(chunk: Buffer, _encoding: BufferEncoding, callback: TransformCallback): void {
-    if (this.firstChunk) {
-      this.firstChunk = false
-      if (chunk[0] === 0xef && chunk[1] === 0xbb && chunk[2] === 0xbf) {
-        chunk = chunk.subarray(3)
-      }
-    }
-    this.push(chunk)
-    callback()
-  }
-}
+import { BomStripper } from './bom-stripper'
 
 interface CsvRow {
   name: string
