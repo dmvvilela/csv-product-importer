@@ -25,7 +25,7 @@ function makeChain(result: unknown): QueryChain {
   chain.then = <T>(onFulfilled: (v: unknown) => T) =>
     Promise.resolve(result).then(onFulfilled);
   chain.catch = <T>(onRejected: (e: unknown) => T) =>
-    Promise.resolve(result).catch(onRejected);
+    Promise.resolve(result).catch(onRejected) as Promise<T>;
   chain.finally = (onFinally: () => void) =>
     Promise.resolve(result).finally(onFinally);
   return chain;
