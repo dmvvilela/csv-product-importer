@@ -48,7 +48,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     );
 
     return GradientScaffold(
-      headerHeight: 180,
       headerContent: _Header(
         searchController: _searchController,
         search: _search,
