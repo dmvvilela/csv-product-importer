@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/widgets/gradient_scaffold.dart';
 import '../providers/products_provider.dart';
 import '../../domain/product.dart';
 
@@ -46,51 +47,126 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       ),
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
-        centerTitle: false,
+    return GradientScaffold(
+      headerHeight: 180,
+      headerContent: _Header(
+        searchController: _searchController,
+        search: _search,
+        sortBy: _sortBy,
+        sortOrder: _sortOrder,
+        onSearchChanged: (v) => setState(() {
+          _search = v;
+          _page = 1;
+        }),
+        onSearchCleared: () {
+          _searchController.clear();
+          setState(() {
+            _search = '';
+            _page = 1;
+          });
+        },
+        onSort: _toggleSort,
       ),
-      body: Column(
+      body: productsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Error: $e')),
+        data: (page) => _ProductsListView(
+          page: page,
+          currentPage: _page,
+          onPageChange: (p) => setState(() => _page = p),
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  final TextEditingController searchController;
+  final String search;
+  final String? sortBy;
+  final String sortOrder;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onSearchCleared;
+  final void Function(String) onSort;
+
+  const _Header({
+    required this.searchController,
+    required this.search,
+    required this.sortBy,
+    required this.sortOrder,
+    required this.onSearchChanged,
+    required this.onSearchCleared,
+    required this.onSort,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: SearchBar(
-              controller: _searchController,
-              hintText: 'Search products…',
-              leading: const Icon(Icons.search),
-              trailing: _search.isNotEmpty
-                  ? [
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {
-                            _search = '';
-                            _page = 1;
-                          });
-                        },
+          Row(
+            children: [
+              const BackButton(color: Colors.white),
+              const Text(
+                'Products',
+                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Search bar embedded in the gradient
+          Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: TextField(
+              controller: searchController,
+              onChanged: onSearchChanged,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+              decoration: InputDecoration(
+                hintText: 'Search products…',
+                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14),
+                prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.7), size: 20),
+                suffixIcon: search.isNotEmpty
+                    ? IconButton(
+                        icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.7), size: 18),
+                        onPressed: onSearchCleared,
                       )
-                    ]
-                  : null,
-              onChanged: (value) => setState(() {
-                _search = value;
-                _page = 1;
-              }),
+                    : null,
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                filled: false,
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          _SortBar(sortBy: _sortBy, sortOrder: _sortOrder, onSort: _toggleSort),
-          const Divider(height: 1),
-          Expanded(
-            child: productsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-              data: (page) => _ProductsListView(
-                page: page,
-                currentPage: _page,
-                onPageChange: (p) => setState(() => _page = p),
-              ),
+          const SizedBox(height: 10),
+          // Sort chips on the gradient
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Text(
+                  'Sort:',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                ),
+                const SizedBox(width: 8),
+                for (final col in ['name', 'price', 'expiration'])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _GradientChip(
+                      label: col[0].toUpperCase() + col.substring(1),
+                      selected: sortBy == col,
+                      sortOrder: sortBy == col ? sortOrder : null,
+                      onTap: () => onSort(col),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -99,44 +175,52 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 }
 
-class _SortBar extends StatelessWidget {
-  final String? sortBy;
-  final String sortOrder;
-  final void Function(String) onSort;
+class _GradientChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final String? sortOrder;
+  final VoidCallback onTap;
 
-  const _SortBar({required this.sortBy, required this.sortOrder, required this.onSort});
+  const _GradientChip({
+    required this.label,
+    required this.selected,
+    required this.sortOrder,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          const Text('Sort by:', style: TextStyle(fontSize: 12)),
-          const SizedBox(width: 8),
-          for (final col in ['name', 'price', 'expiration'])
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilterChip(
-                label: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(col[0].toUpperCase() + col.substring(1)),
-                    if (sortBy == col) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        sortOrder == 'asc' ? Icons.arrow_upward : Icons.arrow_downward,
-                        size: 14,
-                      ),
-                    ],
-                  ],
-                ),
-                selected: sortBy == col,
-                onSelected: (_) => onSort(col),
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: selected ? 1 : 0.3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: selected ? const Color(0xFF6366F1) : Colors.white,
               ),
             ),
-        ],
+            if (sortOrder != null) ...[
+              const SizedBox(width: 4),
+              Icon(
+                sortOrder == 'asc' ? Icons.arrow_upward : Icons.arrow_downward,
+                size: 12,
+                color: selected ? const Color(0xFF6366F1) : Colors.white,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -156,13 +240,13 @@ class _ProductsListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (page.data.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
-            SizedBox(height: 12),
-            Text('No products found', style: TextStyle(color: Colors.grey)),
+            Icon(Icons.inbox_outlined, size: 56, color: Colors.grey.shade300),
+            const SizedBox(height: 12),
+            Text('No products found', style: TextStyle(color: Colors.grey.shade500)),
           ],
         ),
       );
@@ -171,11 +255,11 @@ class _ProductsListView extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
           child: Row(
             children: [
               Text(
-                '${page.pagination.total} products',
+                '${_fmtNum(page.pagination.total)} products',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
               ),
             ],
@@ -198,6 +282,11 @@ class _ProductsListView extends StatelessWidget {
       ],
     );
   }
+
+  static String _fmtNum(int n) => n.toString().replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
 }
 
 class _ProductCard extends StatelessWidget {
@@ -208,7 +297,7 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final currencies = ['eur', 'gbp', 'jpy', 'cad', 'aud'];
+    const currencies = ['eur', 'gbp', 'jpy', 'cad', 'aud'];
 
     return Card(
       child: Padding(
@@ -216,13 +305,26 @@ class _ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(product.name, style: const TextStyle(fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 8),
+            Text(
+              product.name,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 10),
             Row(
               children: [
-                _InfoChip(icon: Icons.attach_money, label: '\$${product.price.toStringAsFixed(2)}', color: colorScheme.primary),
+                _InfoChip(
+                  icon: Icons.attach_money,
+                  label: '\$${product.price.toStringAsFixed(2)}',
+                  color: colorScheme.primary,
+                ),
                 const SizedBox(width: 8),
-                _InfoChip(icon: Icons.calendar_today_outlined, label: product.expiration, color: colorScheme.secondary),
+                _InfoChip(
+                  icon: Icons.calendar_today_outlined,
+                  label: product.expiration,
+                  color: colorScheme.secondary,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -255,7 +357,7 @@ class _InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
@@ -288,7 +390,11 @@ class _RateChip extends StatelessWidget {
       ),
       child: Text(
         '$currency $value',
-        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontFamily: 'monospace'),
+        style: TextStyle(
+          fontSize: 11,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontFamily: 'monospace',
+        ),
       ),
     );
   }
@@ -304,11 +410,14 @@ class _Pagination extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Page $currentPage of $totalPages', style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            'Page $currentPage of $totalPages',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           Row(
             children: [
               IconButton.outlined(
