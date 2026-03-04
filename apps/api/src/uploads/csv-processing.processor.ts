@@ -47,7 +47,7 @@ export class CsvProcessingProcessor extends WorkerHost {
 
       const exchangeRates = await this.exchangeRatesService.fetchRates('usd')
 
-      const { rows, totalRows } = await this.parseAndInsert(
+      const { rows, totalRows, skippedRows } = await this.parseAndInsert(
         filePath,
         exchangeRates,
         jobId,
@@ -64,7 +64,7 @@ export class CsvProcessingProcessor extends WorkerHost {
         })
         .where(eq(schema.uploadJobs.id, jobId))
 
-      this.logger.log(`Job ${jobId} completed: ${rows} rows processed`)
+      this.logger.log(`Job ${jobId} completed: ${rows} inserted, ${skippedRows} skipped`)
     } catch (error) {
       this.logger.error(`Job ${jobId} failed`, error)
 
@@ -89,12 +89,30 @@ export class CsvProcessingProcessor extends WorkerHost {
     exchangeRates: Record<string, number>,
     jobId: string,
     job: Job,
-  ): Promise<{ rows: number; totalRows: number }> {
+  ): Promise<{ rows: number; totalRows: number; skippedRows: number }> {
     return new Promise((resolve, reject) => {
-      const stream = fs.createReadStream(filePath)
+      // Strip UTF-8 BOM if present before piping to parser
+      const stream = fs.createReadStream(filePath).pipe(
+        new (require('stream').Transform)({
+          transform(chunk: Buffer, _enc: string, cb: () => void) {
+            if ((this as any)._firstChunk) {
+              cb()
+              return
+            }
+            ;(this as any)._firstChunk = true
+            // Remove BOM (EF BB BF)
+            if (chunk[0] === 0xef && chunk[1] === 0xbb && chunk[2] === 0xbf) {
+              chunk = chunk.slice(3)
+            }
+            this.push(chunk)
+            cb()
+          },
+        }),
+      )
       let batch: typeof schema.products.$inferInsert[] = []
       let processedRows = 0
       let totalRows = 0
+      let skippedRows = 0
 
       const flushBatch = async () => {
         if (batch.length === 0) return
@@ -117,6 +135,7 @@ export class CsvProcessingProcessor extends WorkerHost {
           parse<CsvRow, CsvRow>({
             headers: true,
             delimiter: ';',
+            quote: '"',       // respect quoted fields (handles semicolons inside names)
             trim: true,
             ignoreEmpty: true,
           }),
@@ -124,16 +143,25 @@ export class CsvProcessingProcessor extends WorkerHost {
         .on('data', (row: CsvRow) => {
           totalRows++
 
-          const price = parseFloat(row.price.replace(/[$,]/g, ''))
+          // Sanitise name: strip control characters and null bytes, keep all valid Unicode
+          const name = row.name?.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
+
+          if (!name) {
+            skippedRows++
+            return
+          }
+
+          const price = parseFloat((row.price ?? '').replace(/[$,]/g, ''))
           const expiration = this.parseDate(row.expiration)
 
           if (isNaN(price) || !expiration) {
+            skippedRows++
             this.logger.warn(`Skipping invalid row: ${JSON.stringify(row)}`)
             return
           }
 
           batch.push({
-            name: row.name,
+            name,
             price: String(price),
             expiration,
             exchangeRates,
@@ -149,7 +177,7 @@ export class CsvProcessingProcessor extends WorkerHost {
         .on('end', async () => {
           try {
             await flushBatch()
-            resolve({ rows: processedRows, totalRows })
+            resolve({ rows: processedRows, totalRows, skippedRows })
           } catch (err) {
             reject(err)
           }

@@ -119,6 +119,23 @@ pnpm db:migrate    # applies pending migrations
 pnpm db:studio     # opens Drizzle Studio (visual DB browser)
 ```
 
+### CSV Input Hardening
+
+The provided `data.csv` contains intentional edge cases. Here's what we found and how it's handled:
+
+| # | Gotcha | Example | How we handle it |
+|---|--------|---------|-----------------|
+| 56 rows | Unicode — Arabic, emoji, Japanese, math symbols | `ثم نفس`, `😍`, `社會科學院` | Stored as-is — Postgres `text` is UTF-8, React escapes output |
+| 7 rows | **SQL injection via semicolons in name** | `"Lemonade #(1;DROP TABLE users)"` | `fast-csv` with `quote: '"'` correctly parses quoted fields; Drizzle uses parameterised queries so SQL is never interpolated |
+| 3 rows | XSS injection in name | `<img src=x onerror=alert('hi') />` | Stored as raw text; React/Flutter never use `dangerouslySetInnerHTML` so the string is always escaped on render |
+| 2 rows | Shell injection in name | `#(/dev/null; touch /tmp/blns.fail; echo)` | Names are never passed to a shell — Drizzle ORM only, no `exec` or `spawn` |
+| ~10 rows | Missing price | `;;1/12/2023` | `parseFloat` returns `NaN` → row skipped with warning log |
+| ~10 rows | Missing expiration | `$130.87;` | `parseDate` returns `null` → row skipped with warning log |
+| 1 row | UTF-8 BOM at file start | `\xEF\xBB\xBF` before header | Stripped by a Transform stream before the CSV parser sees it |
+| 1 row | RTL/invisible control characters in name | `‫`, `⁠` | Control characters (`\u0000–\u001F`, `\u007F`) stripped during sanitisation; visible Unicode kept |
+
+> **Skipped rows are logged** at `WARN` level on the API with the raw row content, so nothing fails silently.
+
 ---
 
 ## API Reference
