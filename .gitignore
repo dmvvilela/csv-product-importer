@@ -40,3 +40,6 @@ Thumbs.db
 
 # Uploads (local dev)
 apps/api/uploads/
+
+# Test coverage
+coverage/
