@@ -20,8 +20,11 @@ async function bootstrap() {
     },
   });
 
+  const config = app.get(ConfigService);
+
+  const corsOrigin = config.getOrThrow<string>('CORS_ORIGIN');
   app.enableCors({
-    origin: ['http://localhost:3000'],
+    origin: corsOrigin.split(',').map((o) => o.trim()),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     credentials: true,
   });
@@ -36,9 +39,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
-  const config = app.get(ConfigService);
   const port = config.getOrThrow<number>('PORT');
-
   await app.listen(port, '0.0.0.0');
 }
 

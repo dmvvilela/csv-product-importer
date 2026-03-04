@@ -22,6 +22,9 @@ class EnvironmentVariables {
 
   @IsNumber()
   REDIS_PORT: number;
+
+  @IsString()
+  CORS_ORIGIN: string = 'http://localhost:3000';
 }
 
 export function validateEnv(config: Record<string, unknown>) {

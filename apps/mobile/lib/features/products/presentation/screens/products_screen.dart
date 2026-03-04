@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/gradient_scaffold.dart';
@@ -19,10 +21,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   String _sortOrder = 'asc';
   int _page = 1;
   ProductsPage? _lastPage;
+  Timer? _debounce;
 
   @override
   void dispose() {
     _searchController.dispose();
+    _debounce?.cancel();
     super.dispose();
   }
 
@@ -67,10 +71,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         search: _search,
         sortBy: _sortBy,
         sortOrder: _sortOrder,
-        onSearchChanged: (v) => setState(() {
-          _search = v;
-          _page = 1;
-        }),
+        onSearchChanged: (v) {
+          _debounce?.cancel();
+          _debounce = Timer(const Duration(milliseconds: 400), () {
+            if (mounted) setState(() { _search = v; _page = 1; });
+          });
+        },
         onSearchCleared: () {
           _searchController.clear();
           setState(() {

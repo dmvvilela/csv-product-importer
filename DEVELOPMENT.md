@@ -160,6 +160,34 @@ pnpm test:cov      # with coverage report
 
 ---
 
+## Improvement Opportunities
+
+The following are known areas for improvement that are out of scope for this coding challenge but would be addressed in a production system.
+
+### Security
+- **Authentication & authorisation** — the API is currently open; a production system would add JWT/API-key middleware so only authenticated users can upload or query products.
+- **Rate limiting** — the upload endpoint has no per-IP throttle; a burst of requests could flood the Redis queue. Libraries like `@nestjs/throttler` would mitigate this.
+- **SSL certificate pinning** (mobile) — the Dio HTTP client accepts any certificate. Production mobile apps should pin the server certificate to prevent MITM attacks.
+
+### Real-time progress
+- **WebSocket / Server-Sent Events** — upload progress is currently delivered via client polling every 1.5 s. Replacing this with SSE or a WebSocket channel would halve latency and eliminate unnecessary requests.
+
+### Scalability & performance
+- **Horizontal worker scaling** — BullMQ supports multiple concurrent workers; running several API instances with a shared Redis would allow parallel CSV processing.
+- **Configurable batch size** — the 1 000-row insert batch is a reasonable default but could be tuned (e.g. 5 000) for databases with higher connection pool limits.
+- **Load testing at 200 k rows** — the architecture is designed for this scale but no automated benchmark exists yet. A tool like k6 or Artillery would validate the claim.
+
+### Observability
+- **Structured logging** — shipping logs to a service like Datadog or Loki would enable alerting on upload failure rates and slow queries.
+- **Error tracking** — integrating Sentry on the API, web, and mobile would surface unhandled exceptions in production.
+
+### Developer experience
+- **End-to-end tests** — Playwright tests for the web upload flow and `integration_test` for the mobile app would catch regressions across all three layers.
+- **CI pipeline** — a GitHub Actions workflow running `pnpm lint`, `pnpm test`, and `pnpm test:e2e` on every pull request would enforce quality gates automatically.
+- **Offline support** (mobile) — queuing uploads when the device is offline and retrying on reconnection would improve reliability in low-connectivity environments.
+
+---
+
 ## API Reference
 
 ### Upload CSV
