@@ -41,6 +41,17 @@ export class CsvProcessingProcessor extends WorkerHost {
     this.logger.log(`Processing CSV job ${jobId}`)
 
     try {
+      const [existing] = await this.db
+        .select({ status: schema.uploadJobs.status })
+        .from(schema.uploadJobs)
+        .where(eq(schema.uploadJobs.id, jobId))
+        .limit(1)
+
+      if (existing?.status === 'completed') {
+        this.logger.log(`Job ${jobId} already completed, skipping`)
+        return
+      }
+
       await this.db
         .update(schema.uploadJobs)
         .set({ status: 'processing' })
