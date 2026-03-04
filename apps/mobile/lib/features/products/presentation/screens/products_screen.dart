@@ -18,6 +18,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   String? _sortBy;
   String _sortOrder = 'asc';
   int _page = 1;
+  ProductsPage? _lastPage;
 
   @override
   void dispose() {
@@ -48,6 +49,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       ),
     );
 
+    // Cache the last successful page so we can show it during transitions
+    productsAsync.whenData((p) {
+      if (_lastPage != p) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _lastPage = p);
+        });
+      }
+    });
+
+    final displayPage = productsAsync.value ?? _lastPage;
+    final isLoading = productsAsync.isLoading && displayPage != null;
+
     return GradientScaffold(
       headerContent: _Header(
         searchController: _searchController,
@@ -67,15 +80,21 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         },
         onSort: _toggleSort,
       ),
-      body: productsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
-        data: (page) => _ProductsListView(
-          page: page,
-          currentPage: _page,
-          onPageChange: (p) => setState(() => _page = p),
+      body: switch ((displayPage, productsAsync)) {
+        (null, _) when productsAsync.isLoading =>
+          const Center(child: CircularProgressIndicator()),
+        (null, _) =>
+          Center(child: Text('Error: ${productsAsync.error}')),
+        (final page?, _) => AnimatedOpacity(
+          opacity: isLoading ? 0.4 : 1.0,
+          duration: const Duration(milliseconds: 150),
+          child: _ProductsListView(
+            page: page,
+            currentPage: _page,
+            onPageChange: (p) => setState(() => _page = p),
+          ),
         ),
-      ),
+      },
     );
   }
 }
@@ -259,18 +278,25 @@ class _ProductsListView extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                '${_fmtNum(page.pagination.total)} products',
+                () {
+                  final from = (page.pagination.page - 1) * page.pagination.limit + 1;
+                  final to = (from + page.data.length - 1).clamp(1, page.pagination.total);
+                  return 'Showing $from–$to of ${_fmtNum(page.pagination.total)}';
+                }(),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
               ),
             ],
           ),
         ),
         Expanded(
-          child: ListView.separated(
+          child: Scrollbar(
+            thumbVisibility: true,
+            child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             itemCount: page.data.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) => _ProductCard(product: page.data[i]),
+          ),
           ),
         ),
         if (page.pagination.totalPages > 1)
@@ -416,29 +442,38 @@ class _Pagination extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: AppColors.gradient),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.indigo.withValues(alpha: 0.35),
+            AppColors.violet.withValues(alpha: 0.35),
+          ],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+      ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 2, 8, 2),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Page $currentPage of $totalPages',
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: const TextStyle(color: AppColors.indigo, fontSize: 13, fontWeight: FontWeight.w500),
               ),
               Row(
                 children: [
                   IconButton(
                     onPressed: currentPage > 1 ? () => onPageChange(currentPage - 1) : null,
-                    icon: const Icon(Icons.chevron_left, color: Colors.white),
-                    disabledColor: Colors.white30,
+                    icon: const Icon(Icons.chevron_left, color: AppColors.indigo),
+                    disabledColor: AppColors.indigo,
                   ),
                   IconButton(
                     onPressed: currentPage < totalPages ? () => onPageChange(currentPage + 1) : null,
-                    icon: const Icon(Icons.chevron_right, color: Colors.white),
-                    disabledColor: Colors.white30,
+                    icon: const Icon(Icons.chevron_right, color: AppColors.indigo),
+                    disabledColor: AppColors.indigo,
                   ),
                 ],
               ),
