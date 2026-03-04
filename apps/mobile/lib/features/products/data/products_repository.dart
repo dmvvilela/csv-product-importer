@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/api/api_client.dart';
 import '../domain/product.dart';
@@ -27,8 +26,8 @@ class ProductsRepository {
       '/products',
       queryParameters: {
         if (search != null && search.isNotEmpty) 'search': search,
-        if (sortBy != null) 'sortBy': sortBy,
-        if (sortOrder != null) 'sortOrder': sortOrder,
+        'sortBy': ?sortBy,
+        'sortOrder': ?sortOrder,
         'page': page,
         'limit': limit,
       },

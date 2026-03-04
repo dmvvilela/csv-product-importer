@@ -41,7 +41,7 @@ final class UploadNotifierProvider
   }
 }
 
-String _$uploadNotifierHash() => r'ea93d79cc410544f91cd3be5a103c36e6341ec63';
+String _$uploadNotifierHash() => r'c127d31b3134b426789d386f9445c9a12058473d';
 
 abstract class _$UploadNotifier extends $Notifier<UploadState> {
   UploadState build();

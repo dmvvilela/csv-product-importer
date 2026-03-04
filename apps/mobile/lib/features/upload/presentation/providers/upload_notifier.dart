@@ -10,11 +10,11 @@ part 'upload_notifier.g.dart';
 
 @freezed
 sealed class UploadState with _$UploadState {
-  const factory UploadState.idle() = _Idle;
-  const factory UploadState.uploading({@Default(0) int uploadProgress}) = _Uploading;
-  const factory UploadState.processing({required UploadJob job}) = _Processing;
-  const factory UploadState.done({required UploadJob job}) = _Done;
-  const factory UploadState.error({required String message}) = _Error;
+  const factory UploadState.idle() = UploadIdle;
+  const factory UploadState.uploading({@Default(0) int uploadProgress}) = UploadUploading;
+  const factory UploadState.processing({required UploadJob job}) = UploadProcessing;
+  const factory UploadState.done({required UploadJob job}) = UploadDone;
+  const factory UploadState.error({required String message}) = UploadError;
 }
 
 @riverpod
@@ -22,7 +22,11 @@ class UploadNotifier extends _$UploadNotifier {
   Timer? _pollTimer;
 
   @override
-  UploadState build() => const UploadState.idle();
+  UploadState build() {
+    // Cancel any active poll timer when the provider is disposed
+    ref.onDispose(() => _pollTimer?.cancel());
+    return const UploadState.idle();
+  }
 
   Future<void> upload(File file) async {
     state = const UploadState.uploading(uploadProgress: 0);
@@ -68,11 +72,5 @@ class UploadNotifier extends _$UploadNotifier {
   void reset() {
     _pollTimer?.cancel();
     state = const UploadState.idle();
-  }
-
-  @override
-  void dispose() {
-    _pollTimer?.cancel();
-    super.dispose();
   }
 }

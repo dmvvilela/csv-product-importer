@@ -55,14 +55,14 @@ extension UploadStatePatterns on UploadState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Idle value)?  idle,TResult Function( _Uploading value)?  uploading,TResult Function( _Processing value)?  processing,TResult Function( _Done value)?  done,TResult Function( _Error value)?  error,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( UploadIdle value)?  idle,TResult Function( UploadUploading value)?  uploading,TResult Function( UploadProcessing value)?  processing,TResult Function( UploadDone value)?  done,TResult Function( UploadError value)?  error,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Idle() when idle != null:
-return idle(_that);case _Uploading() when uploading != null:
-return uploading(_that);case _Processing() when processing != null:
-return processing(_that);case _Done() when done != null:
-return done(_that);case _Error() when error != null:
+case UploadIdle() when idle != null:
+return idle(_that);case UploadUploading() when uploading != null:
+return uploading(_that);case UploadProcessing() when processing != null:
+return processing(_that);case UploadDone() when done != null:
+return done(_that);case UploadError() when error != null:
 return error(_that);case _:
   return orElse();
 
@@ -81,14 +81,14 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Idle value)  idle,required TResult Function( _Uploading value)  uploading,required TResult Function( _Processing value)  processing,required TResult Function( _Done value)  done,required TResult Function( _Error value)  error,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( UploadIdle value)  idle,required TResult Function( UploadUploading value)  uploading,required TResult Function( UploadProcessing value)  processing,required TResult Function( UploadDone value)  done,required TResult Function( UploadError value)  error,}){
 final _that = this;
 switch (_that) {
-case _Idle():
-return idle(_that);case _Uploading():
-return uploading(_that);case _Processing():
-return processing(_that);case _Done():
-return done(_that);case _Error():
+case UploadIdle():
+return idle(_that);case UploadUploading():
+return uploading(_that);case UploadProcessing():
+return processing(_that);case UploadDone():
+return done(_that);case UploadError():
 return error(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -103,14 +103,14 @@ return error(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Idle value)?  idle,TResult? Function( _Uploading value)?  uploading,TResult? Function( _Processing value)?  processing,TResult? Function( _Done value)?  done,TResult? Function( _Error value)?  error,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( UploadIdle value)?  idle,TResult? Function( UploadUploading value)?  uploading,TResult? Function( UploadProcessing value)?  processing,TResult? Function( UploadDone value)?  done,TResult? Function( UploadError value)?  error,}){
 final _that = this;
 switch (_that) {
-case _Idle() when idle != null:
-return idle(_that);case _Uploading() when uploading != null:
-return uploading(_that);case _Processing() when processing != null:
-return processing(_that);case _Done() when done != null:
-return done(_that);case _Error() when error != null:
+case UploadIdle() when idle != null:
+return idle(_that);case UploadUploading() when uploading != null:
+return uploading(_that);case UploadProcessing() when processing != null:
+return processing(_that);case UploadDone() when done != null:
+return done(_that);case UploadError() when error != null:
 return error(_that);case _:
   return null;
 
@@ -130,11 +130,11 @@ return error(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( int uploadProgress)?  uploading,TResult Function( UploadJob job)?  processing,TResult Function( UploadJob job)?  done,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Idle() when idle != null:
-return idle();case _Uploading() when uploading != null:
-return uploading(_that.uploadProgress);case _Processing() when processing != null:
-return processing(_that.job);case _Done() when done != null:
-return done(_that.job);case _Error() when error != null:
+case UploadIdle() when idle != null:
+return idle();case UploadUploading() when uploading != null:
+return uploading(_that.uploadProgress);case UploadProcessing() when processing != null:
+return processing(_that.job);case UploadDone() when done != null:
+return done(_that.job);case UploadError() when error != null:
 return error(_that.message);case _:
   return orElse();
 
@@ -155,11 +155,11 @@ return error(_that.message);case _:
 
 @optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( int uploadProgress)  uploading,required TResult Function( UploadJob job)  processing,required TResult Function( UploadJob job)  done,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
-case _Idle():
-return idle();case _Uploading():
-return uploading(_that.uploadProgress);case _Processing():
-return processing(_that.job);case _Done():
-return done(_that.job);case _Error():
+case UploadIdle():
+return idle();case UploadUploading():
+return uploading(_that.uploadProgress);case UploadProcessing():
+return processing(_that.job);case UploadDone():
+return done(_that.job);case UploadError():
 return error(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -176,11 +176,11 @@ return error(_that.message);}
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( int uploadProgress)?  uploading,TResult? Function( UploadJob job)?  processing,TResult? Function( UploadJob job)?  done,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
-case _Idle() when idle != null:
-return idle();case _Uploading() when uploading != null:
-return uploading(_that.uploadProgress);case _Processing() when processing != null:
-return processing(_that.job);case _Done() when done != null:
-return done(_that.job);case _Error() when error != null:
+case UploadIdle() when idle != null:
+return idle();case UploadUploading() when uploading != null:
+return uploading(_that.uploadProgress);case UploadProcessing() when processing != null:
+return processing(_that.job);case UploadDone() when done != null:
+return done(_that.job);case UploadError() when error != null:
 return error(_that.message);case _:
   return null;
 
@@ -192,8 +192,8 @@ return error(_that.message);case _:
 /// @nodoc
 
 
-class _Idle implements UploadState {
-  const _Idle();
+class UploadIdle implements UploadState {
+  const UploadIdle();
   
 
 
@@ -203,7 +203,7 @@ class _Idle implements UploadState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Idle);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadIdle);
 }
 
 
@@ -224,8 +224,8 @@ String toString() {
 /// @nodoc
 
 
-class _Uploading implements UploadState {
-  const _Uploading({this.uploadProgress = 0});
+class UploadUploading implements UploadState {
+  const UploadUploading({this.uploadProgress = 0});
   
 
 @JsonKey() final  int uploadProgress;
@@ -234,13 +234,13 @@ class _Uploading implements UploadState {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$UploadingCopyWith<_Uploading> get copyWith => __$UploadingCopyWithImpl<_Uploading>(this, _$identity);
+$UploadUploadingCopyWith<UploadUploading> get copyWith => _$UploadUploadingCopyWithImpl<UploadUploading>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Uploading&&(identical(other.uploadProgress, uploadProgress) || other.uploadProgress == uploadProgress));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadUploading&&(identical(other.uploadProgress, uploadProgress) || other.uploadProgress == uploadProgress));
 }
 
 
@@ -256,8 +256,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$UploadingCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
-  factory _$UploadingCopyWith(_Uploading value, $Res Function(_Uploading) _then) = __$UploadingCopyWithImpl;
+abstract mixin class $UploadUploadingCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
+  factory $UploadUploadingCopyWith(UploadUploading value, $Res Function(UploadUploading) _then) = _$UploadUploadingCopyWithImpl;
 @useResult
 $Res call({
  int uploadProgress
@@ -268,17 +268,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$UploadingCopyWithImpl<$Res>
-    implements _$UploadingCopyWith<$Res> {
-  __$UploadingCopyWithImpl(this._self, this._then);
+class _$UploadUploadingCopyWithImpl<$Res>
+    implements $UploadUploadingCopyWith<$Res> {
+  _$UploadUploadingCopyWithImpl(this._self, this._then);
 
-  final _Uploading _self;
-  final $Res Function(_Uploading) _then;
+  final UploadUploading _self;
+  final $Res Function(UploadUploading) _then;
 
 /// Create a copy of UploadState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? uploadProgress = null,}) {
-  return _then(_Uploading(
+  return _then(UploadUploading(
 uploadProgress: null == uploadProgress ? _self.uploadProgress : uploadProgress // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -290,8 +290,8 @@ as int,
 /// @nodoc
 
 
-class _Processing implements UploadState {
-  const _Processing({required this.job});
+class UploadProcessing implements UploadState {
+  const UploadProcessing({required this.job});
   
 
  final  UploadJob job;
@@ -300,13 +300,13 @@ class _Processing implements UploadState {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ProcessingCopyWith<_Processing> get copyWith => __$ProcessingCopyWithImpl<_Processing>(this, _$identity);
+$UploadProcessingCopyWith<UploadProcessing> get copyWith => _$UploadProcessingCopyWithImpl<UploadProcessing>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Processing&&(identical(other.job, job) || other.job == job));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadProcessing&&(identical(other.job, job) || other.job == job));
 }
 
 
@@ -322,8 +322,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$ProcessingCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
-  factory _$ProcessingCopyWith(_Processing value, $Res Function(_Processing) _then) = __$ProcessingCopyWithImpl;
+abstract mixin class $UploadProcessingCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
+  factory $UploadProcessingCopyWith(UploadProcessing value, $Res Function(UploadProcessing) _then) = _$UploadProcessingCopyWithImpl;
 @useResult
 $Res call({
  UploadJob job
@@ -334,17 +334,17 @@ $UploadJobCopyWith<$Res> get job;
 
 }
 /// @nodoc
-class __$ProcessingCopyWithImpl<$Res>
-    implements _$ProcessingCopyWith<$Res> {
-  __$ProcessingCopyWithImpl(this._self, this._then);
+class _$UploadProcessingCopyWithImpl<$Res>
+    implements $UploadProcessingCopyWith<$Res> {
+  _$UploadProcessingCopyWithImpl(this._self, this._then);
 
-  final _Processing _self;
-  final $Res Function(_Processing) _then;
+  final UploadProcessing _self;
+  final $Res Function(UploadProcessing) _then;
 
 /// Create a copy of UploadState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? job = null,}) {
-  return _then(_Processing(
+  return _then(UploadProcessing(
 job: null == job ? _self.job : job // ignore: cast_nullable_to_non_nullable
 as UploadJob,
   ));
@@ -365,8 +365,8 @@ $UploadJobCopyWith<$Res> get job {
 /// @nodoc
 
 
-class _Done implements UploadState {
-  const _Done({required this.job});
+class UploadDone implements UploadState {
+  const UploadDone({required this.job});
   
 
  final  UploadJob job;
@@ -375,13 +375,13 @@ class _Done implements UploadState {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$DoneCopyWith<_Done> get copyWith => __$DoneCopyWithImpl<_Done>(this, _$identity);
+$UploadDoneCopyWith<UploadDone> get copyWith => _$UploadDoneCopyWithImpl<UploadDone>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Done&&(identical(other.job, job) || other.job == job));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadDone&&(identical(other.job, job) || other.job == job));
 }
 
 
@@ -397,8 +397,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$DoneCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
-  factory _$DoneCopyWith(_Done value, $Res Function(_Done) _then) = __$DoneCopyWithImpl;
+abstract mixin class $UploadDoneCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
+  factory $UploadDoneCopyWith(UploadDone value, $Res Function(UploadDone) _then) = _$UploadDoneCopyWithImpl;
 @useResult
 $Res call({
  UploadJob job
@@ -409,17 +409,17 @@ $UploadJobCopyWith<$Res> get job;
 
 }
 /// @nodoc
-class __$DoneCopyWithImpl<$Res>
-    implements _$DoneCopyWith<$Res> {
-  __$DoneCopyWithImpl(this._self, this._then);
+class _$UploadDoneCopyWithImpl<$Res>
+    implements $UploadDoneCopyWith<$Res> {
+  _$UploadDoneCopyWithImpl(this._self, this._then);
 
-  final _Done _self;
-  final $Res Function(_Done) _then;
+  final UploadDone _self;
+  final $Res Function(UploadDone) _then;
 
 /// Create a copy of UploadState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? job = null,}) {
-  return _then(_Done(
+  return _then(UploadDone(
 job: null == job ? _self.job : job // ignore: cast_nullable_to_non_nullable
 as UploadJob,
   ));
@@ -440,8 +440,8 @@ $UploadJobCopyWith<$Res> get job {
 /// @nodoc
 
 
-class _Error implements UploadState {
-  const _Error({required this.message});
+class UploadError implements UploadState {
+  const UploadError({required this.message});
   
 
  final  String message;
@@ -450,13 +450,13 @@ class _Error implements UploadState {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
+$UploadErrorCopyWith<UploadError> get copyWith => _$UploadErrorCopyWithImpl<UploadError>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadError&&(identical(other.message, message) || other.message == message));
 }
 
 
@@ -472,8 +472,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$ErrorCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
-  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
+abstract mixin class $UploadErrorCopyWith<$Res> implements $UploadStateCopyWith<$Res> {
+  factory $UploadErrorCopyWith(UploadError value, $Res Function(UploadError) _then) = _$UploadErrorCopyWithImpl;
 @useResult
 $Res call({
  String message
@@ -484,17 +484,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$ErrorCopyWithImpl<$Res>
-    implements _$ErrorCopyWith<$Res> {
-  __$ErrorCopyWithImpl(this._self, this._then);
+class _$UploadErrorCopyWithImpl<$Res>
+    implements $UploadErrorCopyWith<$Res> {
+  _$UploadErrorCopyWithImpl(this._self, this._then);
 
-  final _Error _self;
-  final $Res Function(_Error) _then;
+  final UploadError _self;
+  final $Res Function(UploadError) _then;
 
 /// Create a copy of UploadState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(_Error(
+  return _then(UploadError(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,
   ));

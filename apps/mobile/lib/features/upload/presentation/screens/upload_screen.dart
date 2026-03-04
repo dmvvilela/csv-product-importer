@@ -10,7 +10,7 @@ class UploadScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(uploadNotifierProvider);
+    final state = ref.watch(uploadProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -31,16 +31,16 @@ class UploadScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: switch (state) {
-            _Idle() => _IdleView(
-                onPickFile: (file) => ref.read(uploadNotifierProvider.notifier).upload(file),
+            UploadIdle() => _IdleView(
+                onPickFile: (file) => ref.read(uploadProvider.notifier).upload(file),
               ),
-            _Uploading(:final uploadProgress) => _ProgressView(
+            UploadUploading(:final uploadProgress) => _ProgressView(
                 title: 'Uploading file…',
                 subtitle: 'Transferring to server',
                 progress: uploadProgress / 100,
                 progressLabel: '$uploadProgress%',
               ),
-            _Processing(:final job) => _ProgressView(
+            UploadProcessing(:final job) => _ProgressView(
                 title: 'Processing CSV…',
                 subtitle: job.totalRows != null
                     ? '${_fmt(job.processedRows)} / ${_fmt(job.totalRows!)} rows'
@@ -48,14 +48,14 @@ class UploadScreen extends ConsumerWidget {
                 progress: job.progress / 100,
                 progressLabel: '${job.progress}%',
               ),
-            _Done(:final job) => _DoneView(
+            UploadDone(:final job) => _DoneView(
                 totalRows: job.totalRows ?? 0,
-                onReset: () => ref.read(uploadNotifierProvider.notifier).reset(),
+                onReset: () => ref.read(uploadProvider.notifier).reset(),
                 onBrowse: () => context.push('/products'),
               ),
-            _Error(:final message) => _ErrorView(
+            UploadError(:final message) => _ErrorView(
                 message: message,
-                onRetry: () => ref.read(uploadNotifierProvider.notifier).reset(),
+                onRetry: () => ref.read(uploadProvider.notifier).reset(),
               ),
           },
         ),
