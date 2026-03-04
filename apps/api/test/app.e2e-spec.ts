@@ -1,18 +1,22 @@
-import { Test, TestingModule } from '@nestjs/testing'
-import { INestApplication, ValidationPipe } from '@nestjs/common'
-import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
-import request from 'supertest'
-import { App } from 'supertest/types'
-import { ProductsModule } from '../src/products/products.module'
-import { ProductsService } from '../src/products/products.service'
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
+import type { FastifyInstance } from 'fastify';
+import request from 'supertest';
+import { App } from 'supertest/types';
+import { ProductsModule } from '../src/products/products.module';
+import { ProductsService } from '../src/products/products.service';
 
 const mockPage = {
   data: [],
   pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
-}
+};
 
 describe('Products API (e2e)', () => {
-  let app: INestApplication<App>
+  let app: INestApplication<App>;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -20,23 +24,25 @@ describe('Products API (e2e)', () => {
     })
       .overrideProvider(ProductsService)
       .useValue({ findAll: jest.fn().mockResolvedValue(mockPage) })
-      .compile()
+      .compile();
 
     app = moduleFixture.createNestApplication<NestFastifyApplication>(
       new FastifyAdapter(),
-    )
-    app.setGlobalPrefix('api')
-    app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }))
-    await app.init()
-    await app.getHttpAdapter().getInstance().ready()
-  })
+    );
+    app.setGlobalPrefix('api');
+    app.useGlobalPipes(
+      new ValidationPipe({ transform: true, whitelist: true }),
+    );
+    await app.init();
+    await (app.getHttpAdapter().getInstance() as FastifyInstance).ready();
+  });
 
-  afterAll(() => app.close())
+  afterAll(() => app.close());
 
   it('GET /api/products returns paginated response', async () => {
     const res = await request(app.getHttpServer())
       .get('/api/products')
-      .expect(200)
+      .expect(200);
 
     expect(res.body).toMatchObject({
       data: expect.any(Array),
@@ -44,18 +50,20 @@ describe('Products API (e2e)', () => {
         page: expect.any(Number),
         total: expect.any(Number),
       }),
-    })
-  })
+    });
+  });
 
   it('GET /api/products accepts query params', async () => {
     await request(app.getHttpServer())
-      .get('/api/products?search=test&sortBy=name&sortOrder=asc&page=1&limit=10')
-      .expect(200)
-  })
+      .get(
+        '/api/products?search=test&sortBy=name&sortOrder=asc&page=1&limit=10',
+      )
+      .expect(200);
+  });
 
   it('GET /api/products rejects invalid sortBy', async () => {
     await request(app.getHttpServer())
       .get('/api/products?sortBy=invalid_column')
-      .expect(400)
-  })
-})
+      .expect(400);
+  });
+});
