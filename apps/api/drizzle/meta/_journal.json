@@ -15,6 +15,13 @@
       "when": 1772660840296,
       "tag": "0001_lonely_the_twelve",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1772661083483,
+      "tag": "0002_slow_titanium_man",
+      "breakpoints": true
     }
   ]
 }

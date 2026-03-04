@@ -1,4 +1,4 @@
-import { pgTable, serial, text, numeric, date, timestamp, jsonb, index } from 'drizzle-orm/pg-core'
+import { pgTable, serial, text, numeric, date, timestamp, jsonb, index, uniqueIndex } from 'drizzle-orm/pg-core'
 
 export const products = pgTable(
   'products',
@@ -11,7 +11,7 @@ export const products = pgTable(
     uploadedAt: timestamp('uploaded_at').defaultNow().notNull(),
   },
   (table) => [
-    index('idx_products_name').on(table.name),
+    uniqueIndex('idx_products_name').on(table.name),
     index('idx_products_price').on(table.price),
     index('idx_products_expiration').on(table.expiration),
     index('idx_products_uploaded_at').on(table.uploadedAt),

@@ -4,7 +4,7 @@ import { Job } from 'bullmq'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as fs from 'fs'
 import { parse } from 'fast-csv'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { DRIZZLE } from '../database/database.module'
 import * as schema from '../database/schema'
 import { ExchangeRatesService } from './exchange-rates.service'
@@ -101,7 +101,18 @@ export class CsvProcessingProcessor extends WorkerHost {
 
       const flushBatch = async () => {
         if (batch.length === 0) return
-        await this.db.insert(schema.products).values(batch)
+        await this.db
+          .insert(schema.products)
+          .values(batch)
+          .onConflictDoUpdate({
+            target: schema.products.name,
+            set: {
+              price: sql`excluded.price`,
+              expiration: sql`excluded.expiration`,
+              exchangeRates: sql`excluded.exchange_rates`,
+              uploadedAt: sql`now()`,
+            },
+          })
         processedRows += batch.length
         batch = []
 
