@@ -130,9 +130,13 @@ export function ProductsTable() {
           className="max-w-xs"
         />
         {isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-        {data && (
+        {data && data.pagination.total > 0 && (
           <span className="ml-auto text-sm text-muted-foreground">
-            {data.pagination.total.toLocaleString()} products
+            {(() => {
+              const from = (data.pagination.page - 1) * data.pagination.limit + 1
+              const to = Math.min(from + data.pagination.limit - 1, data.pagination.total)
+              return `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${data.pagination.total.toLocaleString()} products`
+            })()}
           </span>
         )}
       </div>
