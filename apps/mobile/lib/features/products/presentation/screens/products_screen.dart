@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/gradient_scaffold.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../providers/products_provider.dart';
 import '../../domain/product.dart';
 
@@ -414,29 +415,36 @@ class _Pagination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Page $currentPage of $totalPages',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          Row(
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: AppColors.gradient),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 16, 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton.outlined(
-                onPressed: currentPage > 1 ? () => onPageChange(currentPage - 1) : null,
-                icon: const Icon(Icons.chevron_left),
+              Text(
+                'Page $currentPage of $totalPages',
+                style: const TextStyle(color: Colors.white70, fontSize: 13),
               ),
-              const SizedBox(width: 8),
-              IconButton.outlined(
-                onPressed: currentPage < totalPages ? () => onPageChange(currentPage + 1) : null,
-                icon: const Icon(Icons.chevron_right),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: currentPage > 1 ? () => onPageChange(currentPage - 1) : null,
+                    icon: const Icon(Icons.chevron_left, color: Colors.white),
+                    disabledColor: Colors.white30,
+                  ),
+                  IconButton(
+                    onPressed: currentPage < totalPages ? () => onPageChange(currentPage + 1) : null,
+                    icon: const Icon(Icons.chevron_right, color: Colors.white),
+                    disabledColor: Colors.white30,
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
