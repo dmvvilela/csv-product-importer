@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { CsvUploader } from '@/components/upload/csv-uploader'
 import { ProductsTable } from '@/components/products/products-table'
+import { ResetButton } from '@/components/products/reset-button'
 
 export default function HomePage() {
   return (
@@ -25,6 +26,7 @@ export default function HomePage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold tracking-tight">Products</h2>
+            <ResetButton />
           </div>
           <ProductsTable />
         </section>

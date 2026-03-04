@@ -72,3 +72,7 @@ export const getProducts = async (query: ProductsQuery): Promise<ProductsRespons
   const response = await api.get('/products', { params: query })
   return response.data
 }
+
+export const resetProducts = async (): Promise<void> => {
+  await api.delete('/products')
+}

@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { ProductsQueryDto } from './products.query.dto';
 
@@ -9,5 +9,11 @@ export class ProductsController {
   @Get()
   findAll(@Query() query: ProductsQueryDto) {
     return this.productsService.findAll(query);
+  }
+
+  @Delete()
+  @HttpCode(204)
+  reset() {
+    return this.productsService.reset();
   }
 }

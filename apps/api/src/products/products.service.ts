@@ -11,6 +11,10 @@ export class ProductsService {
     @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
   ) {}
 
+  async reset() {
+    await this.db.delete(schema.products);
+  }
+
   async findAll(query: ProductsQueryDto) {
     const {
       search,
