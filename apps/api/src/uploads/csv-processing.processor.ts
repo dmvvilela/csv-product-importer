@@ -92,6 +92,10 @@ export class CsvProcessingProcessor extends WorkerHost {
     jobId: string,
     job: Job,
   ): Promise<{ rows: number; totalRows: number; skippedRows: number }> {
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`CSV file not found: ${filePath} — it may have been deleted after a previous attempt`)
+    }
+
     return new Promise((resolve, reject) => {
       const stream = fs.createReadStream(filePath).pipe(new BomStripper())
       let batch: typeof schema.products.$inferInsert[] = []
@@ -101,9 +105,13 @@ export class CsvProcessingProcessor extends WorkerHost {
 
       const flushBatch = async () => {
         if (batch.length === 0) return
+        // Deduplicate within the batch by name (keep last occurrence)
+        const seen = new Map<string, typeof batch[0]>()
+        for (const row of batch) seen.set(row.name as string, row)
+        const deduped = Array.from(seen.values())
         await this.db
           .insert(schema.products)
-          .values(batch)
+          .values(deduped)
           .onConflictDoUpdate({
             target: schema.products.name,
             set: {
@@ -113,7 +121,7 @@ export class CsvProcessingProcessor extends WorkerHost {
               uploadedAt: sql`now()`,
             },
           })
-        processedRows += batch.length
+        processedRows += deduped.length
         batch = []
 
         await this.db
