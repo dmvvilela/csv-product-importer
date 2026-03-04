@@ -1,8 +1,23 @@
 name: flatirons_mobile
-description: "A new Flutter project."
-# The following line prevents the package from being accidentally published to
-# pub.dev using `flutter pub publish`. This is preferred for private packages.
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+description: >
+  Flutter mobile app for the Flatirons CSV product importer.
+  Upload a CSV file, track processing progress in real time, and
+  browse imported products with search, sort, and pagination.
+  Built with Riverpod (codegen), Freezed v3, go_router, and Dio.
+publish_to: 'none'
+
+# ---------------------------------------------------------------------------
+# Code generation — run this after adding/modifying any @freezed or @riverpod
+# ---------------------------------------------------------------------------
+# dart run build_runner build --delete-conflicting-outputs
+#
+# Watch mode (auto-rebuilds on save):
+# dart run build_runner watch --delete-conflicting-outputs
+#
+# Add a new package:
+# flutter pub add <package>
+# flutter pub add --dev <package>
+# ---------------------------------------------------------------------------
 
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
