@@ -296,7 +296,7 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    const currencies = ['eur', 'gbp', 'jpy', 'cad', 'aud'];
+    const currencies = ['eur', 'gbp', 'jpy', 'cad', 'aud', 'chf', 'brl'];
 
     return Card(
       child: Padding(
@@ -311,18 +311,24 @@ class _ProductCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: [
                 _InfoChip(
                   icon: Icons.attach_money,
                   label: '\$${product.price.toStringAsFixed(2)}',
                   color: colorScheme.primary,
                 ),
-                const SizedBox(width: 8),
                 _InfoChip(
                   icon: Icons.calendar_today_outlined,
                   label: product.expiration,
                   color: colorScheme.secondary,
+                ),
+                _InfoChip(
+                  icon: Icons.upload_outlined,
+                  label: product.uploadedAt.substring(0, 10),
+                  color: Colors.grey,
                 ),
               ],
             ),

@@ -31,7 +31,7 @@ import { getProducts, Product, ProductsQuery } from '@/lib/api'
 import { ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { useDebounce } from '@/hooks/use-debounce'
 
-const CURRENCIES = ['eur', 'gbp', 'jpy', 'cad', 'aud']
+const CURRENCIES = ['eur', 'gbp', 'jpy', 'cad', 'aud', 'chf', 'brl']
 const columnHelper = createColumnHelper<Product>()
 
 const columns = [
