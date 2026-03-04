@@ -1,13 +1,13 @@
+import Image from 'next/image'
 import { CsvUploader } from '@/components/upload/csv-uploader'
 import { ProductsTable } from '@/components/products/products-table'
-import { Package } from 'lucide-react'
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
       <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center gap-3">
-          <Package className="h-5 w-5 text-primary" />
+          <Image src="/logo.png" alt="Product Importer" width={28} height={28} className="rounded-md" />
           <span className="font-semibold text-sm tracking-tight">Product Importer</span>
         </div>
       </header>

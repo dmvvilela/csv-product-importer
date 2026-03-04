@@ -71,7 +71,10 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.inventory_2_outlined, color: Colors.white70, size: 18),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset('assets/images/logo.png', width: 24, height: 24),
+              ),
               const SizedBox(width: 8),
               const Text(
                 'Product Importer',
