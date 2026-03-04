@@ -9,7 +9,7 @@ import {
   NotFoundException,
   Req,
 } from '@nestjs/common'
-import { FastifyRequest } from 'fastify'
+import type { FastifyRequest } from 'fastify'
 import { UploadsService } from './uploads.service'
 
 @Controller('uploads')

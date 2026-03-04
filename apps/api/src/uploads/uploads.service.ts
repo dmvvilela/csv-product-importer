@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import { InjectQueue } from '@nestjs/bullmq'
 import { Queue } from 'bullmq'
 import { MultipartFile } from '@fastify/multipart'
-import { NodePostgresDatabase } from 'drizzle-orm/node-postgres'
+import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as crypto from 'crypto'
@@ -16,7 +16,7 @@ import { CSV_PROCESSING_QUEUE } from './uploads.constants'
 export class UploadsService {
   constructor(
     @InjectQueue(CSV_PROCESSING_QUEUE) private readonly csvQueue: Queue,
-    @Inject(DRIZZLE) private readonly db: NodePostgresDatabase<typeof schema>,
+    @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
   ) {}
 
   async enqueueUpload(file: MultipartFile) {

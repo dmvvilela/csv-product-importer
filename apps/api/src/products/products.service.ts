@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { NodePostgresDatabase } from 'drizzle-orm/node-postgres'
+import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { asc, desc, ilike, count, sql } from 'drizzle-orm'
 import { DRIZZLE } from '../database/database.module'
 import * as schema from '../database/schema'
@@ -7,7 +7,7 @@ import { ProductsQueryDto } from './products.query.dto'
 
 @Injectable()
 export class ProductsService {
-  constructor(@Inject(DRIZZLE) private readonly db: NodePostgresDatabase<typeof schema>) {}
+  constructor(@Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>) {}
 
   async findAll(query: ProductsQueryDto) {
     const { search, sortBy = 'uploadedAt', sortOrder = 'desc', page = 1, limit = 20 } = query

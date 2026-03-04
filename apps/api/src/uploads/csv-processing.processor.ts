@@ -1,7 +1,7 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq'
 import { Inject, Logger } from '@nestjs/common'
 import { Job } from 'bullmq'
-import { NodePostgresDatabase } from 'drizzle-orm/node-postgres'
+import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as fs from 'fs'
 import { parse } from 'fast-csv'
 import { eq } from 'drizzle-orm'
@@ -30,7 +30,7 @@ export class CsvProcessingProcessor extends WorkerHost {
   private readonly logger = new Logger(CsvProcessingProcessor.name)
 
   constructor(
-    @Inject(DRIZZLE) private readonly db: NodePostgresDatabase<typeof schema>,
+    @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
     private readonly exchangeRatesService: ExchangeRatesService,
   ) {
     super()

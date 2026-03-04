@@ -1,5 +1,5 @@
 // Mock pg-dependent drizzle adapter before any imports resolve it
-jest.mock('drizzle-orm/node-postgres', () => ({ NodePostgresDatabase: jest.fn() }))
+jest.mock('drizzle-orm/node-postgres', () => ({ NodePgDatabase: jest.fn() }))
 
 import { Test, TestingModule } from '@nestjs/testing'
 import { ProductsService } from './products.service'
