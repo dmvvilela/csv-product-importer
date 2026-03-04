@@ -5,10 +5,10 @@ import { ProductsTable } from '@/components/products/products-table'
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <header className="sticky top-0 z-10 bg-gradient-to-r from-indigo-500 to-violet-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center gap-3">
           <Image src="/logo.png" alt="Product Importer" width={28} height={28} className="rounded-md" />
-          <span className="font-semibold text-sm tracking-tight">Product Importer</span>
+          <span className="font-semibold text-sm tracking-tight text-white">Product Importer</span>
         </div>
       </header>
 
