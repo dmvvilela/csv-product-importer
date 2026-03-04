@@ -4,7 +4,7 @@ part 'product.freezed.dart';
 part 'product.g.dart';
 
 @freezed
-class Product with _$Product {
+abstract class Product with _$Product {
   const factory Product({
     required int id,
     required String name,
@@ -18,7 +18,7 @@ class Product with _$Product {
 }
 
 @freezed
-class ProductsPage with _$ProductsPage {
+abstract class ProductsPage with _$ProductsPage {
   const factory ProductsPage({
     required List<Product> data,
     required PaginationMeta pagination,
@@ -28,7 +28,7 @@ class ProductsPage with _$ProductsPage {
 }
 
 @freezed
-class PaginationMeta with _$PaginationMeta {
+abstract class PaginationMeta with _$PaginationMeta {
   const factory PaginationMeta({
     required int total,
     required int page,

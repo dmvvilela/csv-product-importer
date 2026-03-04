@@ -89,10 +89,7 @@ return idle(_that);case _Uploading():
 return uploading(_that);case _Processing():
 return processing(_that);case _Done():
 return done(_that);case _Error():
-return error(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
+return error(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -163,10 +160,7 @@ return idle();case _Uploading():
 return uploading(_that.uploadProgress);case _Processing():
 return processing(_that.job);case _Done():
 return done(_that.job);case _Error():
-return error(_that.message);case _:
-  throw StateError('Unexpected subclass');
-
-}
+return error(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///

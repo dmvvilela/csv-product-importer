@@ -9,7 +9,7 @@ part 'upload_notifier.freezed.dart';
 part 'upload_notifier.g.dart';
 
 @freezed
-class UploadState with _$UploadState {
+sealed class UploadState with _$UploadState {
   const factory UploadState.idle() = _Idle;
   const factory UploadState.uploading({@Default(0) int uploadProgress}) = _Uploading;
   const factory UploadState.processing({required UploadJob job}) = _Processing;

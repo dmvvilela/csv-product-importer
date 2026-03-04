@@ -30,32 +30,34 @@ class UploadScreen extends ConsumerWidget {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: state.when(
-            idle: () => _IdleView(onPickFile: (file) => ref.read(uploadNotifierProvider.notifier).upload(file)),
-            uploading: (progress) => _ProgressView(
-              title: 'Uploading file…',
-              subtitle: 'Transferring to server',
-              progress: progress / 100,
-              progressLabel: '$progress%',
-            ),
-            processing: (job) => _ProgressView(
-              title: 'Processing CSV…',
-              subtitle: job.totalRows != null
-                  ? '${_fmt(job.processedRows)} / ${_fmt(job.totalRows!)} rows'
-                  : 'Starting…',
-              progress: job.progress / 100,
-              progressLabel: '${job.progress}%',
-            ),
-            done: (job) => _DoneView(
-              totalRows: job.totalRows ?? 0,
-              onReset: () => ref.read(uploadNotifierProvider.notifier).reset(),
-              onBrowse: () => context.push('/products'),
-            ),
-            error: (message) => _ErrorView(
-              message: message,
-              onRetry: () => ref.read(uploadNotifierProvider.notifier).reset(),
-            ),
-          ),
+          child: switch (state) {
+            _Idle() => _IdleView(
+                onPickFile: (file) => ref.read(uploadNotifierProvider.notifier).upload(file),
+              ),
+            _Uploading(:final uploadProgress) => _ProgressView(
+                title: 'Uploading file…',
+                subtitle: 'Transferring to server',
+                progress: uploadProgress / 100,
+                progressLabel: '$uploadProgress%',
+              ),
+            _Processing(:final job) => _ProgressView(
+                title: 'Processing CSV…',
+                subtitle: job.totalRows != null
+                    ? '${_fmt(job.processedRows)} / ${_fmt(job.totalRows!)} rows'
+                    : 'Starting…',
+                progress: job.progress / 100,
+                progressLabel: '${job.progress}%',
+              ),
+            _Done(:final job) => _DoneView(
+                totalRows: job.totalRows ?? 0,
+                onReset: () => ref.read(uploadNotifierProvider.notifier).reset(),
+                onBrowse: () => context.push('/products'),
+              ),
+            _Error(:final message) => _ErrorView(
+                message: message,
+                onRetry: () => ref.read(uploadNotifierProvider.notifier).reset(),
+              ),
+          },
         ),
       ),
     );

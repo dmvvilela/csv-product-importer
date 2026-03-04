@@ -4,7 +4,7 @@ part 'upload_job.freezed.dart';
 part 'upload_job.g.dart';
 
 @freezed
-class UploadJob with _$UploadJob {
+abstract class UploadJob with _$UploadJob {
   const factory UploadJob({
     required String jobId,
     required String filename,
