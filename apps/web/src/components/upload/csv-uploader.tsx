@@ -103,8 +103,13 @@ export function CsvUploader() {
           <div className="flex flex-col items-center gap-3 py-4">
             <CheckCircle2 className="h-12 w-12 text-green-500" />
             <p className="font-semibold text-green-700 dark:text-green-400">
-              {state.job.totalRows?.toLocaleString()} products imported!
+              {state.job.processedRows?.toLocaleString()} products imported!
             </p>
+            {state.job.skippedRows > 0 && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                ⚠ {state.job.skippedRows.toLocaleString()} rows skipped (missing or invalid fields)
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">{selectedFile?.name}</p>
             <Button variant="outline" size="sm" onClick={handleReset}>
               Upload another file

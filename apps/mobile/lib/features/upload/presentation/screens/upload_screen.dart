@@ -38,7 +38,8 @@ class UploadScreen extends ConsumerWidget {
               progressLabel: '${job.progress}%',
             ),
           UploadDone(:final job) => _DoneView(
-              totalRows: job.totalRows ?? 0,
+              importedRows: job.processedRows,
+              skippedRows: job.skippedRows,
               onReset: () => ref.read(uploadProvider.notifier).reset(),
               onBrowse: () => context.push('/products'),
             ),
@@ -291,11 +292,12 @@ class _ProgressView extends StatelessWidget {
 }
 
 class _DoneView extends StatelessWidget {
-  final int totalRows;
+  final int importedRows;
+  final int skippedRows;
   final VoidCallback onReset;
   final VoidCallback onBrowse;
 
-  const _DoneView({required this.totalRows, required this.onReset, required this.onBrowse});
+  const _DoneView({required this.importedRows, required this.skippedRows, required this.onReset, required this.onBrowse});
 
   @override
   Widget build(BuildContext context) {
@@ -320,9 +322,16 @@ class _DoneView extends StatelessWidget {
           Text('Import Complete!', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Text(
-            '${_fmtNum(totalRows)} products imported',
+            '${_fmtNum(importedRows)} products imported',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
+          if (skippedRows > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              '⚠ ${_fmtNum(skippedRows)} rows skipped (missing or invalid fields)',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.amber.shade700),
+            ),
+          ],
           const SizedBox(height: 36),
           SizedBox(
             width: double.infinity,

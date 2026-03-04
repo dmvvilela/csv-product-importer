@@ -26,6 +26,7 @@ export const uploadJobs = pgTable('upload_jobs', {
     .default('pending'),
   totalRows: numeric('total_rows'),
   processedRows: numeric('processed_rows').default('0'),
+  skippedRows: numeric('skipped_rows').default('0'),
   errorMessage: text('error_message'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   completedAt: timestamp('completed_at'),

@@ -37,6 +37,7 @@ export interface UploadJobStatus {
   status: 'pending' | 'processing' | 'completed' | 'failed'
   totalRows: number | null
   processedRows: number
+  skippedRows: number
   progress: number
   errorMessage: string | null
   createdAt: string

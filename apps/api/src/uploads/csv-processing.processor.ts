@@ -61,6 +61,7 @@ export class CsvProcessingProcessor extends WorkerHost {
           status: 'completed',
           totalRows: String(totalRows),
           processedRows: String(rows),
+          skippedRows: String(skippedRows),
           completedAt: new Date(),
         })
         .where(eq(schema.uploadJobs.id, jobId))

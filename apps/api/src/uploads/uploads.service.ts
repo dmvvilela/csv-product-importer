@@ -60,6 +60,7 @@ export class UploadsService {
       status: row.status,
       totalRows: row.totalRows ? Number(row.totalRows) : null,
       processedRows: row.processedRows ? Number(row.processedRows) : 0,
+      skippedRows: row.skippedRows ? Number(row.skippedRows) : 0,
       progress:
         row.totalRows && Number(row.totalRows) > 0
           ? Math.round((Number(row.processedRows) / Number(row.totalRows)) * 100)

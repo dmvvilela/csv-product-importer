@@ -1,0 +1,1 @@
+ALTER TABLE "upload_jobs" ADD COLUMN "skipped_rows" numeric DEFAULT '0';

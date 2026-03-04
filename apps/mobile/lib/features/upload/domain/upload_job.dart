@@ -11,6 +11,7 @@ abstract class UploadJob with _$UploadJob {
     required String status,
     int? totalRows,
     @Default(0) int processedRows,
+    @Default(0) int skippedRows,
     @Default(0) int progress,
     String? errorMessage,
     String? completedAt,

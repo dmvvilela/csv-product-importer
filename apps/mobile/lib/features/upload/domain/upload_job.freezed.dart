@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UploadJob {
 
- String get jobId; String get filename; String get status; int? get totalRows; int get processedRows; int get progress; String? get errorMessage; String? get completedAt;
+ String get jobId; String get filename; String get status; int? get totalRows; int get processedRows; int get skippedRows; int get progress; String? get errorMessage; String? get completedAt;
 /// Create a copy of UploadJob
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UploadJobCopyWith<UploadJob> get copyWith => _$UploadJobCopyWithImpl<UploadJob>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadJob&&(identical(other.jobId, jobId) || other.jobId == jobId)&&(identical(other.filename, filename) || other.filename == filename)&&(identical(other.status, status) || other.status == status)&&(identical(other.totalRows, totalRows) || other.totalRows == totalRows)&&(identical(other.processedRows, processedRows) || other.processedRows == processedRows)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UploadJob&&(identical(other.jobId, jobId) || other.jobId == jobId)&&(identical(other.filename, filename) || other.filename == filename)&&(identical(other.status, status) || other.status == status)&&(identical(other.totalRows, totalRows) || other.totalRows == totalRows)&&(identical(other.processedRows, processedRows) || other.processedRows == processedRows)&&(identical(other.skippedRows, skippedRows) || other.skippedRows == skippedRows)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,jobId,filename,status,totalRows,processedRows,progress,errorMessage,completedAt);
+int get hashCode => Object.hash(runtimeType,jobId,filename,status,totalRows,processedRows,skippedRows,progress,errorMessage,completedAt);
 
 @override
 String toString() {
-  return 'UploadJob(jobId: $jobId, filename: $filename, status: $status, totalRows: $totalRows, processedRows: $processedRows, progress: $progress, errorMessage: $errorMessage, completedAt: $completedAt)';
+  return 'UploadJob(jobId: $jobId, filename: $filename, status: $status, totalRows: $totalRows, processedRows: $processedRows, skippedRows: $skippedRows, progress: $progress, errorMessage: $errorMessage, completedAt: $completedAt)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UploadJobCopyWith<$Res>  {
   factory $UploadJobCopyWith(UploadJob value, $Res Function(UploadJob) _then) = _$UploadJobCopyWithImpl;
 @useResult
 $Res call({
- String jobId, String filename, String status, int? totalRows, int processedRows, int progress, String? errorMessage, String? completedAt
+ String jobId, String filename, String status, int? totalRows, int processedRows, int skippedRows, int progress, String? errorMessage, String? completedAt
 });
 
 
@@ -65,13 +65,14 @@ class _$UploadJobCopyWithImpl<$Res>
 
 /// Create a copy of UploadJob
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? jobId = null,Object? filename = null,Object? status = null,Object? totalRows = freezed,Object? processedRows = null,Object? progress = null,Object? errorMessage = freezed,Object? completedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? jobId = null,Object? filename = null,Object? status = null,Object? totalRows = freezed,Object? processedRows = null,Object? skippedRows = null,Object? progress = null,Object? errorMessage = freezed,Object? completedAt = freezed,}) {
   return _then(_self.copyWith(
 jobId: null == jobId ? _self.jobId : jobId // ignore: cast_nullable_to_non_nullable
 as String,filename: null == filename ? _self.filename : filename // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,totalRows: freezed == totalRows ? _self.totalRows : totalRows // ignore: cast_nullable_to_non_nullable
 as int?,processedRows: null == processedRows ? _self.processedRows : processedRows // ignore: cast_nullable_to_non_nullable
+as int,skippedRows: null == skippedRows ? _self.skippedRows : skippedRows // ignore: cast_nullable_to_non_nullable
 as int,progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
 as int,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String jobId,  String filename,  String status,  int? totalRows,  int processedRows,  int progress,  String? errorMessage,  String? completedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String jobId,  String filename,  String status,  int? totalRows,  int processedRows,  int skippedRows,  int progress,  String? errorMessage,  String? completedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UploadJob() when $default != null:
-return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.processedRows,_that.progress,_that.errorMessage,_that.completedAt);case _:
+return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.processedRows,_that.skippedRows,_that.progress,_that.errorMessage,_that.completedAt);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.pr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String jobId,  String filename,  String status,  int? totalRows,  int processedRows,  int progress,  String? errorMessage,  String? completedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String jobId,  String filename,  String status,  int? totalRows,  int processedRows,  int skippedRows,  int progress,  String? errorMessage,  String? completedAt)  $default,) {final _that = this;
 switch (_that) {
 case _UploadJob():
-return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.processedRows,_that.progress,_that.errorMessage,_that.completedAt);case _:
+return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.processedRows,_that.skippedRows,_that.progress,_that.errorMessage,_that.completedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.pr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String jobId,  String filename,  String status,  int? totalRows,  int processedRows,  int progress,  String? errorMessage,  String? completedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String jobId,  String filename,  String status,  int? totalRows,  int processedRows,  int skippedRows,  int progress,  String? errorMessage,  String? completedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _UploadJob() when $default != null:
-return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.processedRows,_that.progress,_that.errorMessage,_that.completedAt);case _:
+return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.processedRows,_that.skippedRows,_that.progress,_that.errorMessage,_that.completedAt);case _:
   return null;
 
 }
@@ -216,7 +217,7 @@ return $default(_that.jobId,_that.filename,_that.status,_that.totalRows,_that.pr
 @JsonSerializable()
 
 class _UploadJob implements UploadJob {
-  const _UploadJob({required this.jobId, required this.filename, required this.status, this.totalRows, this.processedRows = 0, this.progress = 0, this.errorMessage, this.completedAt});
+  const _UploadJob({required this.jobId, required this.filename, required this.status, this.totalRows, this.processedRows = 0, this.skippedRows = 0, this.progress = 0, this.errorMessage, this.completedAt});
   factory _UploadJob.fromJson(Map<String, dynamic> json) => _$UploadJobFromJson(json);
 
 @override final  String jobId;
@@ -224,6 +225,7 @@ class _UploadJob implements UploadJob {
 @override final  String status;
 @override final  int? totalRows;
 @override@JsonKey() final  int processedRows;
+@override@JsonKey() final  int skippedRows;
 @override@JsonKey() final  int progress;
 @override final  String? errorMessage;
 @override final  String? completedAt;
@@ -241,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UploadJob&&(identical(other.jobId, jobId) || other.jobId == jobId)&&(identical(other.filename, filename) || other.filename == filename)&&(identical(other.status, status) || other.status == status)&&(identical(other.totalRows, totalRows) || other.totalRows == totalRows)&&(identical(other.processedRows, processedRows) || other.processedRows == processedRows)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UploadJob&&(identical(other.jobId, jobId) || other.jobId == jobId)&&(identical(other.filename, filename) || other.filename == filename)&&(identical(other.status, status) || other.status == status)&&(identical(other.totalRows, totalRows) || other.totalRows == totalRows)&&(identical(other.processedRows, processedRows) || other.processedRows == processedRows)&&(identical(other.skippedRows, skippedRows) || other.skippedRows == skippedRows)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,jobId,filename,status,totalRows,processedRows,progress,errorMessage,completedAt);
+int get hashCode => Object.hash(runtimeType,jobId,filename,status,totalRows,processedRows,skippedRows,progress,errorMessage,completedAt);
 
 @override
 String toString() {
-  return 'UploadJob(jobId: $jobId, filename: $filename, status: $status, totalRows: $totalRows, processedRows: $processedRows, progress: $progress, errorMessage: $errorMessage, completedAt: $completedAt)';
+  return 'UploadJob(jobId: $jobId, filename: $filename, status: $status, totalRows: $totalRows, processedRows: $processedRows, skippedRows: $skippedRows, progress: $progress, errorMessage: $errorMessage, completedAt: $completedAt)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$UploadJobCopyWith<$Res> implements $UploadJobCopyWith<$Re
   factory _$UploadJobCopyWith(_UploadJob value, $Res Function(_UploadJob) _then) = __$UploadJobCopyWithImpl;
 @override @useResult
 $Res call({
- String jobId, String filename, String status, int? totalRows, int processedRows, int progress, String? errorMessage, String? completedAt
+ String jobId, String filename, String status, int? totalRows, int processedRows, int skippedRows, int progress, String? errorMessage, String? completedAt
 });
 
 
@@ -278,13 +280,14 @@ class __$UploadJobCopyWithImpl<$Res>
 
 /// Create a copy of UploadJob
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? jobId = null,Object? filename = null,Object? status = null,Object? totalRows = freezed,Object? processedRows = null,Object? progress = null,Object? errorMessage = freezed,Object? completedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? jobId = null,Object? filename = null,Object? status = null,Object? totalRows = freezed,Object? processedRows = null,Object? skippedRows = null,Object? progress = null,Object? errorMessage = freezed,Object? completedAt = freezed,}) {
   return _then(_UploadJob(
 jobId: null == jobId ? _self.jobId : jobId // ignore: cast_nullable_to_non_nullable
 as String,filename: null == filename ? _self.filename : filename // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,totalRows: freezed == totalRows ? _self.totalRows : totalRows // ignore: cast_nullable_to_non_nullable
 as int?,processedRows: null == processedRows ? _self.processedRows : processedRows // ignore: cast_nullable_to_non_nullable
+as int,skippedRows: null == skippedRows ? _self.skippedRows : skippedRows // ignore: cast_nullable_to_non_nullable
 as int,progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
 as int,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable

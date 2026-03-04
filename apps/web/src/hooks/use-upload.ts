@@ -36,7 +36,9 @@ export function useUpload() {
           if (job.status === 'completed') {
             stopPolling()
             setState({ phase: 'done', job })
-            toast.success(`Imported ${job.totalRows?.toLocaleString()} products successfully!`)
+            toast.success(`Imported ${job.processedRows?.toLocaleString()} products!`, {
+              description: job.skippedRows > 0 ? `${job.skippedRows.toLocaleString()} rows skipped` : undefined,
+            })
             queryClient.invalidateQueries({ queryKey: ['products'] })
           } else if (job.status === 'failed') {
             stopPolling()
