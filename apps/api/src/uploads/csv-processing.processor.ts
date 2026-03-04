@@ -1,0 +1,172 @@
+import { Processor, WorkerHost } from '@nestjs/bullmq'
+import { Inject, Logger } from '@nestjs/common'
+import { Job } from 'bullmq'
+import { NodePostgresDatabase } from 'drizzle-orm/node-postgres'
+import * as fs from 'fs'
+import { parse } from 'fast-csv'
+import { eq } from 'drizzle-orm'
+import { DRIZZLE } from '../database/database.module'
+import * as schema from '../database/schema'
+import { ExchangeRatesService } from './exchange-rates.service'
+import { CSV_PROCESSING_QUEUE } from './uploads.constants'
+
+interface CsvRow {
+  name: string
+  price: string
+  expiration: string
+}
+
+interface ProcessCsvJobData {
+  jobId: string
+  filePath: string
+  filename: string
+}
+
+const BATCH_SIZE = 1000
+
+@Processor(CSV_PROCESSING_QUEUE)
+export class CsvProcessingProcessor extends WorkerHost {
+  private readonly logger = new Logger(CsvProcessingProcessor.name)
+
+  constructor(
+    @Inject(DRIZZLE) private readonly db: NodePostgresDatabase<typeof schema>,
+    private readonly exchangeRatesService: ExchangeRatesService,
+  ) {
+    super()
+  }
+
+  async process(job: Job<ProcessCsvJobData>): Promise<void> {
+    const { jobId, filePath } = job.data
+    this.logger.log(`Processing CSV job ${jobId}`)
+
+    try {
+      await this.db
+        .update(schema.uploadJobs)
+        .set({ status: 'processing' })
+        .where(eq(schema.uploadJobs.id, jobId))
+
+      const exchangeRates = await this.exchangeRatesService.fetchRates('usd')
+
+      const { rows, totalRows } = await this.parseAndInsert(
+        filePath,
+        exchangeRates,
+        jobId,
+        job,
+      )
+
+      await this.db
+        .update(schema.uploadJobs)
+        .set({
+          status: 'completed',
+          totalRows: String(totalRows),
+          processedRows: String(rows),
+          completedAt: new Date(),
+        })
+        .where(eq(schema.uploadJobs.id, jobId))
+
+      this.logger.log(`Job ${jobId} completed: ${rows} rows processed`)
+    } catch (error) {
+      this.logger.error(`Job ${jobId} failed`, error)
+
+      await this.db
+        .update(schema.uploadJobs)
+        .set({
+          status: 'failed',
+          errorMessage: error instanceof Error ? error.message : 'Unknown error',
+        })
+        .where(eq(schema.uploadJobs.id, jobId))
+
+      throw error
+    } finally {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath)
+      }
+    }
+  }
+
+  private parseAndInsert(
+    filePath: string,
+    exchangeRates: Record<string, number>,
+    jobId: string,
+    job: Job,
+  ): Promise<{ rows: number; totalRows: number }> {
+    return new Promise((resolve, reject) => {
+      const stream = fs.createReadStream(filePath)
+      let batch: typeof schema.products.$inferInsert[] = []
+      let processedRows = 0
+      let totalRows = 0
+
+      const flushBatch = async () => {
+        if (batch.length === 0) return
+        await this.db.insert(schema.products).values(batch)
+        processedRows += batch.length
+        batch = []
+
+        await this.db
+          .update(schema.uploadJobs)
+          .set({ processedRows: String(processedRows) })
+          .where(eq(schema.uploadJobs.id, jobId))
+
+        await job.updateProgress(
+          totalRows > 0 ? Math.round((processedRows / totalRows) * 100) : 0,
+        )
+      }
+
+      stream
+        .pipe(
+          parse<CsvRow, CsvRow>({
+            headers: true,
+            delimiter: ';',
+            trim: true,
+            ignoreEmpty: true,
+          }),
+        )
+        .on('data', (row: CsvRow) => {
+          totalRows++
+
+          const price = parseFloat(row.price.replace(/[$,]/g, ''))
+          const expiration = this.parseDate(row.expiration)
+
+          if (isNaN(price) || !expiration) {
+            this.logger.warn(`Skipping invalid row: ${JSON.stringify(row)}`)
+            return
+          }
+
+          batch.push({
+            name: row.name,
+            price: String(price),
+            expiration,
+            exchangeRates,
+          })
+
+          if (batch.length >= BATCH_SIZE) {
+            stream.pause()
+            flushBatch()
+              .then(() => stream.resume())
+              .catch(reject)
+          }
+        })
+        .on('end', async () => {
+          try {
+            await flushBatch()
+            resolve({ rows: processedRows, totalRows })
+          } catch (err) {
+            reject(err)
+          }
+        })
+        .on('error', reject)
+    })
+  }
+
+  private parseDate(dateStr: string): string | null {
+    try {
+      const [month, day, year] = dateStr.split('/')
+      if (!month || !day || !year) return null
+      const date = new Date(Number(year), Number(month) - 1, Number(day))
+      if (isNaN(date.getTime())) return null
+      return date.toISOString().split('T')[0]
+    } catch {
+      return null
+    }
+  }
+}
