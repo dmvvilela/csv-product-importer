@@ -13,7 +13,7 @@ export class ProductsController {
 
   @Delete()
   @HttpCode(204)
-  reset() {
-    return this.productsService.reset();
+  async reset(): Promise<void> {
+    await this.productsService.reset();
   }
 }

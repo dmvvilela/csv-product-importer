@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { asc, desc, ilike, count } from 'drizzle-orm';
+import { asc, desc, ilike, count, sql } from 'drizzle-orm';
 import { DRIZZLE } from '../database/database.module';
 import * as schema from '../database/schema';
 import { ProductsQueryDto } from './products.query.dto';
@@ -11,8 +11,8 @@ export class ProductsService {
     @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
   ) {}
 
-  async reset() {
-    await this.db.delete(schema.products);
+  async reset(): Promise<void> {
+    await this.db.execute(sql`TRUNCATE TABLE products RESTART IDENTITY`);
   }
 
   async findAll(query: ProductsQueryDto) {
