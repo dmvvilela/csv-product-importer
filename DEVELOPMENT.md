@@ -2,6 +2,10 @@
 
 This document covers how to run the project locally. For the original challenge requirements, see [README.md](./README.md).
 
+## Demo Video
+
+[▶ Watch the walkthrough](https://share.vidyard.com/watch/eRBUvPU4wWeEqJH8WgzSYY)
+
 ## Tech Stack
 
 | Layer | Technology |
