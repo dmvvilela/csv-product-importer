@@ -4,7 +4,7 @@ Project context for Claude Code. Read this before making any changes.
 
 ## What this project is
 
-Full-stack monorepo for a Flatirons coding test. Uploads and processes CSV product data with live exchange rates. See `README.md` for original requirements and `DEVELOPMENT.md` for setup instructions.
+Full-stack monorepo for a CSV product importer. Uploads and processes CSV product data with live exchange rates. See `README.md` for an overview and `DEVELOPMENT.md` for setup instructions.
 
 ## Tech Stack
 

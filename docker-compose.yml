@@ -1,25 +1,25 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: flatirons_postgres
+    container_name: product_importer_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: flatirons
-      POSTGRES_PASSWORD: flatirons
-      POSTGRES_DB: flatirons_dev
+      POSTGRES_USER: product_importer
+      POSTGRES_PASSWORD: product_importer
+      POSTGRES_DB: product_importer_dev
     ports:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U flatirons -d flatirons_dev"]
+      test: ["CMD-SHELL", "pg_isready -U product_importer -d product_importer_dev"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: flatirons_redis
+    container_name: product_importer_redis
     restart: unless-stopped
     ports:
       - "6379:6379"

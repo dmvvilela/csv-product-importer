@@ -1,6 +1,6 @@
-name: flatirons_mobile
+name: product_importer_mobile
 description: >
-  Flutter mobile app for the Flatirons CSV product importer.
+  Flutter mobile app for the CSV product importer.
   Upload a CSV file, track processing progress in real time, and
   browse imported products with search, sort, and pagination.
   Built with Riverpod (codegen), Freezed v3, go_router, and Dio.

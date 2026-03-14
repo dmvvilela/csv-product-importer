@@ -1,5 +1,5 @@
 {
-  "name": "flatirons-csv-monorepo",
+  "name": "csv-product-importer",
   "private": true,
   "scripts": {
     "build": "turbo run build",

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Flatirons — Product Importer',
+  title: 'Product Importer',
   description: 'Upload and browse CSV product data with live exchange rates',
 }
 

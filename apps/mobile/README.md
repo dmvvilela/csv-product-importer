@@ -1,6 +1,6 @@
-# Flatirons Mobile
+# Product Importer Mobile
 
-Flutter app for the Flatirons CSV Product Importer. Upload a CSV, track processing in real time, and browse imported products with search, sort, and pagination.
+Flutter app for the CSV Product Importer. Upload a CSV, track processing in real time, and browse imported products with search, sort, and pagination.
 
 ## Stack
 

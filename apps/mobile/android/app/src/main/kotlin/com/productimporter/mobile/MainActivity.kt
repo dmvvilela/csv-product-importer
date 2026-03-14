@@ -1,4 +1,4 @@
-package com.flatirons.flatirons_mobile
+package com.productimporter.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 
